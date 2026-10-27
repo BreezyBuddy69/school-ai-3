@@ -33,16 +33,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Diese Zahlung wurde schon einem anderen Konto gutgeschrieben.' }, { status: 409 })
   }
 
-  const check = await verifyStripeSession(sid)
+  const check = await verifyStripeSession(sid, user.id)
   if (!check.paid) {
     audit('matura_unpaid', `${user.email} ${sid.slice(0, 14)}`, ipH)
     await failDelay()
     return NextResponse.json({ error: 'Die Zahlung ist (noch) nicht bestätigt. Warte kurz und lade die Seite neu — oder schreib Jayden.' }, { status: 402 })
   }
-  // Link wurde mit einem Konto gebaut (client_reference_id) → nur dieses Konto darf einlösen.
-  if (check.clientRef && check.clientRef !== user.id) {
+  // Die Zahlung muss zu diesem Konto gehören: entweder trägt sie dessen ID (Link von der Preisseite)
+  // oder — beim nackten Stripe-Link ohne ID — die Zahlungs-E-Mail stimmt mit dem Konto überein.
+  // Sonst könnte jedes Konto eine fremde (z. B. herumgezeigte) Session-ID einlösen.
+  const gehoert = check.clientRef
+    ? check.clientRef === user.id
+    : !!check.email && check.email.trim().toLowerCase() === user.email.toLowerCase()
+  if (!gehoert) {
     audit('matura_wrong_account', `${user.email} ${sid.slice(0, 14)}`, ipH)
-    return NextResponse.json({ error: 'Diese Zahlung gehört zu einem anderen Konto. Melde dich mit dem Konto an, mit dem du bezahlt hast.' }, { status: 403 })
+    return NextResponse.json({ error: 'Diese Zahlung lässt sich keinem Konto zuordnen. Melde dich mit dem Konto an, mit dem du bezahlt hast, oder schreib Jayden — er schaltet dich von Hand frei.' }, { status: 403 })
   }
 
   d.exec('BEGIN IMMEDIATE')

@@ -87,10 +87,10 @@ export interface StripeCheck { paid: boolean; clientRef: string | null; email: s
  * (Betrag, Währung, Status prüft n8n mit dem Stripe-Key — der Key verlässt n8n nie,
  * der Container braucht keine Variable). Im lokalen Demo-Modus gilt `cs_test_demo0000000000`.
  */
-export async function verifyStripeSession(sessionId: string): Promise<StripeCheck> {
+export async function verifyStripeSession(sessionId: string, demoUserId?: string): Promise<StripeCheck> {
   const none: StripeCheck = { paid: false, clientRef: null, email: null }
   if (isDemoMode() && process.env.NODE_ENV !== 'production') {
-    return sessionId === 'cs_test_demo0000000000' ? { paid: true, clientRef: null, email: null } : none
+    return sessionId === 'cs_test_demo0000000000' ? { paid: true, clientRef: demoUserId ?? null, email: null } : none
   }
   try {
     const res = await fetch(`${BASE}/lgki-stripe-verify`, {
