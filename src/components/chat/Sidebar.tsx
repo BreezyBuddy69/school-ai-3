@@ -141,7 +141,7 @@ export function Sidebar({
             background: profile.tier !== 'free' ? 'var(--accent)' : 'var(--parchment)',
             color: profile.tier !== 'free' ? '#fff' : 'var(--ink-muted)',
           }}>
-            {profile.tier === 'free' ? 'Free' : profile.tier === 'pro' ? 'Pro' : 'Premium'}
+            {profile.tier === 'free' ? 'Free' : profile.tier === 'pro' ? 'Pro' : 'Matura'}
           </span>
         )}
         <button className="iconbtn" data-tour="settings-btn" onClick={onSettings} aria-label="Einstellungen" style={{ width: 32, height: 32 }}>

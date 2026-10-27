@@ -58,6 +58,12 @@ function migrate(d: DatabaseSync) {
     redeemed_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE (code, user_id)
   );
+  -- Matura-Zahlungen (Stripe Payment Link): eine Checkout-Session schaltet genau einmal frei.
+  CREATE TABLE IF NOT EXISTS stripe_claims (
+    session_id TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL REFERENCES users(id),
+    claimed_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
   CREATE TABLE IF NOT EXISTS chats (
     id              TEXT PRIMARY KEY,
     user_id         TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

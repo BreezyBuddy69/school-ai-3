@@ -13,6 +13,10 @@ import { api } from '@/lib/utils'
 const FREE = ['50 Nachrichten pro Tag', 'Alle Fächer & Themen', 'Sprachmodus — sprich mit deinem Tutor', 'Word-Export für Zusammenfassungen', '1 Studio-Generierung pro Tool/Tag', 'Lernkarten-Wiederholung (Leitner)']
 const PRO = ['Unbegrenzte Nachrichten', 'Stärkere KI-Modelle', 'Unbegrenztes Studio', 'Podcast — gesprochene Zusammenfassung (3×/Tag)', 'Datei-Upload', 'Prüfungssimulator']
 
+const MATURA = ['Alles aus Pro', 'Stärkere KI-Modelle für Chat & Zusammenfassungen', 'Bis zu 10 Podcasts pro Tag', '10 Generierungen pro Studio-Tool und Tag', 'Gedacht für die Matura-Vorbereitung', '6 Monate ab Zahlung, online bezahlt']
+// Stripe Payment Link (live). client_reference_id bindet die Zahlung an das Konto.
+const STRIPE_MATURA = 'https://buy.stripe.com/00weVeff1dj85AU7vucbC00'
+
 // Klassen-Deal: Pro für die ganze Klasse, Preis pro Person sinkt mit der Anzahl.
 const CLASS_TIERS = [
   { min: 15, price: 15 },
@@ -42,7 +46,7 @@ export default function PricingPage() {
     setState({ kind: 'ok', tier: data.tier, bis: data.bis })
   }
 
-  function Card({ name, price, note, features, highlight }: { name: string; price: string; note: string; features: string[]; highlight?: boolean }) {
+  function Card({ name, price, note, features, highlight, cta }: { name: string; price: string; note: string; features: string[]; highlight?: boolean; cta?: React.ReactNode }) {
     return (
       <div className="card" style={{
         padding: '26px 24px', display: 'flex', flexDirection: 'column', gap: 16, position: 'relative',
@@ -68,6 +72,7 @@ export default function PricingPage() {
             </li>
           ))}
         </ul>
+        {cta}
       </div>
     )
   }
@@ -93,7 +98,7 @@ export default function PricingPage() {
           {state.kind === 'ok' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <p style={{ fontSize: 14 }}>
-                🎉 Aktiviert! Du bist jetzt <strong>{state.tier === 'premium' ? 'Premium' : 'Pro'}</strong> — gültig bis {new Date(state.bis).toLocaleDateString('de-CH')}.
+                🎉 Aktiviert! Du bist jetzt <strong>{state.tier === 'premium' ? 'Matura' : 'Pro'}</strong> — gültig bis {new Date(state.bis).toLocaleDateString('de-CH')}.
               </p>
               <Link href="chat" className="btn btn-primary">Loslegen</Link>
             </div>
@@ -113,15 +118,27 @@ export default function PricingPage() {
           )}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, maxWidth: 620, margin: '0 auto', width: '100%' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, maxWidth: 900, margin: '0 auto', width: '100%' }}>
           <Card name="Free" price="CHF 0" note="für immer" features={FREE} />
           <Card name="Pro" price="CHF 25" note="pro Schuljahr" features={PRO} highlight />
+          <Card name="Matura" price="CHF 45" note="für 6 Monate" features={MATURA} cta={
+            profile ? (
+              <a className="btn btn-primary" style={{ textAlign: 'center' }}
+                href={`${STRIPE_MATURA}?client_reference_id=${encodeURIComponent(profile.id)}&prefilled_email=${encodeURIComponent(profile.email)}`}>
+                Matura-Zugang kaufen
+              </a>
+            ) : (
+              <Link href="login?register=1" className="btn btn-primary" style={{ textAlign: 'center' }}>
+                Erst kostenloses Konto erstellen
+              </Link>
+            )
+          } />
         </div>
 
         <ClassDeal />
 
         <p className="t-caption" style={{ textAlign: 'center' }}>
-          Kein Abo, keine Kreditkarte, keine versteckten Kosten. Ein Code gilt bis zum Ende des Schuljahres (15. August).
+          Pro-Codes: bar bei Jayden, kein Abo, gültig bis Ende Schuljahr (15. August). Matura: online über Stripe bezahlt, läuft nach 6 Monaten von selbst aus.
         </p>
       </div>
     </div>

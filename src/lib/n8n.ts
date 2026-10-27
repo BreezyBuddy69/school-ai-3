@@ -80,6 +80,33 @@ export async function sendMail(
   }
 }
 
+export interface StripeCheck { paid: boolean; clientRef: string | null; email: string | null }
+
+/**
+ * Fragt n8n (`lgki-stripe-verify`), ob eine Checkout-Session wirklich bezahlt ist
+ * (Betrag, Währung, Status prüft n8n mit dem Stripe-Key — der Key verlässt n8n nie,
+ * der Container braucht keine Variable). Im lokalen Demo-Modus gilt `cs_test_demo0000000000`.
+ */
+export async function verifyStripeSession(sessionId: string): Promise<StripeCheck> {
+  const none: StripeCheck = { paid: false, clientRef: null, email: null }
+  if (isDemoMode() && process.env.NODE_ENV !== 'production') {
+    return sessionId === 'cs_test_demo0000000000' ? { paid: true, clientRef: null, email: null } : none
+  }
+  try {
+    const res = await fetch(`${BASE}/lgki-stripe-verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId }),
+      signal: AbortSignal.timeout(15_000),
+    })
+    if (!res.ok) return none
+    const j = await res.json()
+    return { paid: j.paid === true, clientRef: j.clientRef ?? null, email: j.email ?? null }
+  } catch {
+    return none
+  }
+}
+
 /**
  * Best-effort Mail-Ping bei neuem Feedback (Webhook `lgki-feedback`, Gmail an
  * Jayden persönlich). Die eigentliche Quelle bleibt die `feedback`-Tabelle

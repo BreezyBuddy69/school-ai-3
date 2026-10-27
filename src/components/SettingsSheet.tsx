@@ -66,7 +66,7 @@ export function SettingsSheet({ profile, onClose }: { profile: Profile; onClose:
             background: isPaid ? 'var(--accent)' : 'var(--parchment)',
             color: isPaid ? '#fff' : 'var(--ink-muted)',
           }}>
-            {profile.tier === 'free' ? 'Free' : profile.tier === 'pro' ? 'Pro' : 'Premium'}
+            {profile.tier === 'free' ? 'Free' : profile.tier === 'pro' ? 'Pro' : 'Matura'}
           </span>
         </div>
 

@@ -29,16 +29,18 @@ export const LIMITS = {
     podcastPerDay: 3, // Echte TTS-Audio-Generierung ist teuer — enger begrenzt als Text-Tools.
     // Pro ist die einzige Stufe, die tatsächlich verkauft wird (siehe pricing/page.tsx) —
     // Podcast hier auf 0 zu lassen hiesse, ein beworbenes Studio-Tool zu zeigen, das
-    // zahlende Pro-Kund:innen nie freischalten können. Premium bleibt für Admin-Codes reserviert.
+    // zahlende Pro-Kund:innen nie freischalten können. Premium = Matura-Zugang (Stripe) bzw. Admin-Codes.
   },
+  // 'premium' heisst in der UI „Matura" (Stripe, 6 Monate, stärkere Modelle in n8n).
+  // Die Tageslimits schützen die Marge: das Matura-Modell kostet pro Nachricht ein Vielfaches von Pro.
   premium: {
-    messagesPerDay: Infinity,
-    studioPerToolPerDay: Infinity,
+    messagesPerDay: 150,
+    studioPerToolPerDay: 10,
     upload: true,
     wordExport: true,
     voice: true,
     sync: true,
-    podcastPerDay: 3,
+    podcastPerDay: 10,
   },
 } as const
 
